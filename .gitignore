@@ -14,3 +14,8 @@ next.user-config.*
 node_modules
 .next/
 .DS_Store
+
+# Local SQLite database (auto-seeded on first run)
+data/*.db
+data/*.db-wal
+data/*.db-shm

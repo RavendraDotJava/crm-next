@@ -54,10 +54,35 @@ export type Metric = {
   icon?: string;
 };
 
+export type AppRole = 'admin' | 'manager' | 'sales' | 'viewer';
+
 export type User = {
   id: string;
   name: string;
   email: string;
-  role: string;
+  role: AppRole;
   avatar?: string;
+};
+
+export type SalesChartRow = { month: string; Direct: number; Partner: number };
+
+export type MonthlyPerformanceRow = { month: string; revenue: number; deals: number };
+
+export type UserPreferences = {
+  notifications: {
+    dealUpdates: boolean;
+    taskReminders: boolean;
+    contactChanges: boolean;
+    teamActivity: boolean;
+    weeklySummary: boolean;
+  };
+  theme: 'light' | 'dark' | 'system';
+  language: string;
+};
+
+/** Partial update for PATCH /api/me/preferences and `patchUserPreferences`. */
+export type UserPreferencesPatch = {
+  notifications?: Partial<UserPreferences['notifications']>;
+  theme?: UserPreferences['theme'];
+  language?: string;
 };

@@ -4,8 +4,8 @@ export const MOCK_DATA = {
   currentUser: {
     id: 'user-1',
     name: 'Alex Rivera',
-    email: 'alex.rivera@company.com',
-    role: 'Sales Director',
+    email: 'alex@example.com',
+    role: 'sales',
   } as User,
 
   contacts: [
@@ -16,7 +16,7 @@ export const MOCK_DATA = {
       phone: '+1 (555) 123-4567',
       company: 'Apex Logic',
       status: 'active',
-      createdAt: new Date('2024-01-15'),
+      createdAt: new Date('2026-01-15'),
     },
     {
       id: 'contact-2',
@@ -25,7 +25,7 @@ export const MOCK_DATA = {
       phone: '+1 (555) 234-5678',
       company: 'Skyline FinTech',
       status: 'active',
-      createdAt: new Date('2024-01-20'),
+      createdAt: new Date('2026-01-20'),
     },
     {
       id: 'contact-3',
@@ -34,7 +34,7 @@ export const MOCK_DATA = {
       phone: '+1 (555) 345-6789',
       company: 'Nova Ventures',
       status: 'lead',
-      createdAt: new Date('2024-02-01'),
+      createdAt: new Date('2026-02-01'),
     },
     {
       id: 'contact-4',
@@ -43,7 +43,7 @@ export const MOCK_DATA = {
       phone: '+1 (555) 456-7890',
       company: 'Global Solutions',
       status: 'inactive',
-      createdAt: new Date('2023-12-10'),
+      createdAt: new Date('2025-12-10'),
     },
     {
       id: 'contact-5',
@@ -52,7 +52,7 @@ export const MOCK_DATA = {
       phone: '+1 (555) 567-8901',
       company: 'Enterprise Corp',
       status: 'active',
-      createdAt: new Date('2024-02-05'),
+      createdAt: new Date('2026-02-05'),
     },
   ] as Contact[],
 
@@ -65,8 +65,8 @@ export const MOCK_DATA = {
       probability: 80,
       status: 'negotiation',
       contactId: 'contact-3',
-      createdAt: new Date('2024-01-10'),
-      dueDate: new Date('2024-04-15'),
+      createdAt: new Date('2026-02-10'),
+      dueDate: new Date('2026-05-15'),
     },
     {
       id: 'deal-2',
@@ -76,8 +76,8 @@ export const MOCK_DATA = {
       probability: 40,
       status: 'discovery',
       contactId: 'contact-1',
-      createdAt: new Date('2024-01-20'),
-      dueDate: new Date('2024-05-01'),
+      createdAt: new Date('2026-03-20'),
+      dueDate: new Date('2026-06-01'),
     },
     {
       id: 'deal-3',
@@ -87,8 +87,8 @@ export const MOCK_DATA = {
       probability: 95,
       status: 'closing',
       contactId: 'contact-2',
-      createdAt: new Date('2024-02-01'),
-      dueDate: new Date('2024-03-30'),
+      createdAt: new Date('2026-04-01'),
+      dueDate: new Date('2026-06-30'),
     },
     {
       id: 'deal-4',
@@ -98,8 +98,8 @@ export const MOCK_DATA = {
       probability: 55,
       status: 'discovery',
       contactId: 'contact-4',
-      createdAt: new Date('2024-02-10'),
-      dueDate: new Date('2024-04-20'),
+      createdAt: new Date('2026-04-10'),
+      dueDate: new Date('2026-07-20'),
     },
   ] as Deal[],
 
@@ -110,10 +110,10 @@ export const MOCK_DATA = {
       description: 'Review partnership terms for Q4 expansion',
       priority: 'high',
       status: 'pending',
-      dueDate: new Date('2024-03-28'),
+      dueDate: new Date('2026-04-28'),
       assignedTo: 'Alex Rivera',
       relatedDealId: 'deal-1',
-      createdAt: new Date('2024-03-25'),
+      createdAt: new Date('2026-04-25'),
     },
     {
       id: 'task-2',
@@ -121,10 +121,10 @@ export const MOCK_DATA = {
       description: 'Finalize pricing architecture for the global rollout',
       priority: 'high',
       status: 'pending',
-      dueDate: new Date('2024-03-29'),
+      dueDate: new Date('2026-04-29'),
       assignedTo: 'Alex Rivera',
       relatedDealId: 'deal-2',
-      createdAt: new Date('2024-03-25'),
+      createdAt: new Date('2026-04-25'),
     },
     {
       id: 'task-3',
@@ -132,9 +132,9 @@ export const MOCK_DATA = {
       description: 'Prepare Q1 performance summary',
       priority: 'medium',
       status: 'completed',
-      dueDate: new Date('2024-03-26'),
+      dueDate: new Date('2026-04-26'),
       assignedTo: 'Alex Rivera',
-      createdAt: new Date('2024-03-20'),
+      createdAt: new Date('2026-04-20'),
     },
     {
       id: 'task-4',
@@ -142,9 +142,9 @@ export const MOCK_DATA = {
       description: 'Check in on implementation progress',
       priority: 'medium',
       status: 'pending',
-      dueDate: new Date('2024-04-02'),
+      dueDate: new Date('2026-05-02'),
       assignedTo: 'Alex Rivera',
-      createdAt: new Date('2024-03-24'),
+      createdAt: new Date('2026-04-24'),
     },
   ] as Task[],
 
@@ -155,7 +155,7 @@ export const MOCK_DATA = {
       title: 'Sarah Chen moved Apex Logic to Negotiation',
       description: 'Apex Logic moved to Negotiation',
       user: { name: 'Sarah Chen' },
-      timestamp: new Date('2024-03-26T14:00:00'),
+      timestamp: new Date('2026-04-16T14:00:00'),
     },
     {
       id: 'activity-2',
@@ -163,7 +163,7 @@ export const MOCK_DATA = {
       title: 'New outbound campaign "Summer Surge" started',
       description: 'New outbound campaign "Summer Surge" started with 450 contacts',
       user: { name: 'Marketing Team' },
-      timestamp: new Date('2024-03-26T10:30:00'),
+      timestamp: new Date('2026-04-16T10:30:00'),
     },
     {
       id: 'activity-3',
@@ -171,7 +171,7 @@ export const MOCK_DATA = {
       title: 'Mark Thompson completed the task Update Pricing Deck',
       description: 'Update Pricing Deck completed',
       user: { name: 'Mark Thompson' },
-      timestamp: new Date('2024-03-25T16:45:00'),
+      timestamp: new Date('2026-04-15T16:45:00'),
     },
     {
       id: 'activity-4',
@@ -179,7 +179,7 @@ export const MOCK_DATA = {
       title: 'Nova Ventures opportunity increased cloud usage by 35%',
       description: 'Now is the prime window to discuss enterprise tier upgrades',
       user: { name: 'System' },
-      timestamp: new Date('2024-03-24T09:20:00'),
+      timestamp: new Date('2026-04-14T09:20:00'),
     },
   ] as Activity[],
 };

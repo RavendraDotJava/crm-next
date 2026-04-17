@@ -8,18 +8,13 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts';
+import type { SalesChartRow } from '@/lib/types';
 
-const data = [
-  { month: 'Jan', Direct: 4000, Partner: 2400 },
-  { month: 'Feb', Direct: 3000, Partner: 1398 },
-  { month: 'Mar', Direct: 2000, Partner: 9800 },
-  { month: 'Apr', Direct: 2780, Partner: 3908 },
-  { month: 'May', Direct: 1890, Partner: 4800 },
-  { month: 'Jun', Direct: 2390, Partner: 3800 },
-  { month: 'Jul', Direct: 3490, Partner: 4300 },
-];
+type SalesChartProps = {
+  data: SalesChartRow[];
+};
 
-export function SalesChart() {
+export function SalesChart({ data }: SalesChartProps) {
   return (
     <div className="w-full h-80 mt-6">
       <ResponsiveContainer width="100%" height="100%">

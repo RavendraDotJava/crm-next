@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -23,49 +23,73 @@ import type { Contact } from '@/lib/types';
 interface AddContactModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  contact?: Contact | null;
 }
 
-export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
-  const { addContact } = useCRM();
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    status: 'lead' as const,
-  });
+type ContactForm = {
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  status: Contact['status'];
+};
+
+const empty: ContactForm = {
+  name: '',
+  email: '',
+  phone: '',
+  company: '',
+  status: 'lead',
+};
+
+export function AddContactModal({ open, onOpenChange, contact }: AddContactModalProps) {
+  const { addContact, updateContact } = useCRM();
+  const [formData, setFormData] = useState<ContactForm>(empty);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (contact) {
+      setFormData({
+        name: contact.name,
+        email: contact.email,
+        phone: contact.phone,
+        company: contact.company,
+        status: contact.status,
+      });
+    } else {
+      setFormData(empty);
+    }
+  }, [open, contact]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 300));
-
-    addContact({
-      ...formData,
-      status: formData.status as 'lead' | 'active' | 'inactive',
-    });
-
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      company: '',
-      status: 'lead',
-    });
-    onOpenChange(false);
-    setIsLoading(false);
+    try {
+      const payload = {
+        ...formData,
+        status: formData.status as 'lead' | 'active' | 'inactive',
+      };
+      if (contact) {
+        await updateContact(contact.id, payload);
+      } else {
+        await addContact(payload);
+      }
+      onOpenChange(false);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const isEdit = Boolean(contact);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Contact</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit contact' : 'Add new contact'}</DialogTitle>
           <DialogDescription>
-            Create a new contact to your system. You can update their information later.
+            {isEdit ? 'Update this contact.' : 'Create a new contact. You can update details later.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -107,7 +131,10 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Status</label>
-            <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value as any })}>
+            <Select
+              value={formData.status}
+              onValueChange={(value) => setFormData({ ...formData, status: value as typeof formData.status })}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -119,16 +146,11 @@ export function AddContactModal({ open, onOpenChange }: AddContactModalProps) {
             </Select>
           </div>
           <div className="flex gap-2 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Creating...' : 'Add Contact'}
+              {isLoading ? 'Saving…' : isEdit ? 'Save changes' : 'Add contact'}
             </Button>
           </div>
         </form>

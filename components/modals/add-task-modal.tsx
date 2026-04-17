@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -19,57 +19,84 @@ import {
 } from '@/components/ui/select';
 import { useCRM } from '@/lib/context';
 import { Textarea } from '@/components/ui/textarea';
+import type { Task } from '@/lib/types';
 
 interface AddTaskModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  task?: Task | null;
 }
 
-export function AddTaskModal({ open, onOpenChange }: AddTaskModalProps) {
-  const { addTask, currentUser } = useCRM();
+export function AddTaskModal({ open, onOpenChange, task }: AddTaskModalProps) {
+  const { addTask, updateTask, currentUser, deals } = useCRM();
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    priority: 'medium' as const,
-    status: 'pending' as const,
+    priority: 'medium' as 'high' | 'medium' | 'low',
+    status: 'pending' as 'pending' | 'in-progress' | 'completed',
     dueDate: new Date().toISOString().split('T')[0],
+    relatedDealId: '__none__',
   });
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    if (task) {
+      setFormData({
+        title: task.title,
+        description: task.description,
+        priority: task.priority,
+        status: task.status,
+        dueDate: task.dueDate.toISOString().split('T')[0],
+        relatedDealId: task.relatedDealId ?? '__none__',
+      });
+    } else {
+      setFormData({
+        title: '',
+        description: '',
+        priority: 'medium',
+        status: 'pending',
+        dueDate: new Date().toISOString().split('T')[0],
+        relatedDealId: '__none__',
+      });
+    }
+  }, [open, task]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-
-    // Simulate API call
-    await new Promise(resolve => setTimeout(resolve, 300));
-
-    addTask({
-      title: formData.title,
-      description: formData.description,
-      priority: formData.priority as 'high' | 'medium' | 'low',
-      status: formData.status as 'pending' | 'in-progress' | 'completed',
-      dueDate: new Date(formData.dueDate),
-      assignedTo: currentUser.id,
-    });
-
-    setFormData({
-      title: '',
-      description: '',
-      priority: 'medium',
-      status: 'pending',
-      dueDate: new Date().toISOString().split('T')[0],
-    });
-    onOpenChange(false);
-    setIsLoading(false);
+    try {
+      const relatedDealId =
+        formData.relatedDealId === '__none__' ? undefined : formData.relatedDealId;
+      const base = {
+        title: formData.title,
+        description: formData.description,
+        priority: formData.priority,
+        status: formData.status,
+        dueDate: new Date(formData.dueDate),
+        assignedTo: currentUser.name,
+        relatedDealId,
+      };
+      if (task) {
+        await updateTask(task.id, base);
+      } else {
+        await addTask(base);
+      }
+      onOpenChange(false);
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const isEdit = Boolean(task);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Add New Task</DialogTitle>
+          <DialogTitle>{isEdit ? 'Edit task' : 'Add new task'}</DialogTitle>
           <DialogDescription>
-            Create a new task to manage your workflow.
+            {isEdit ? 'Update this task.' : 'Create a task for your workflow.'}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -91,8 +118,32 @@ export function AddTaskModal({ open, onOpenChange }: AddTaskModalProps) {
             />
           </div>
           <div className="space-y-2">
+            <label className="text-sm font-medium">Related deal (optional)</label>
+            <Select
+              value={formData.relatedDealId}
+              onValueChange={(value) => setFormData({ ...formData, relatedDealId: value })}
+            >
+              <SelectTrigger>
+                <SelectValue placeholder="None" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="__none__">None</SelectItem>
+                {deals.map((d) => (
+                  <SelectItem key={d.id} value={d.id}>
+                    {d.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
             <label className="text-sm font-medium">Priority</label>
-            <Select value={formData.priority} onValueChange={(value) => setFormData({ ...formData, priority: value as any })}>
+            <Select
+              value={formData.priority}
+              onValueChange={(value) =>
+                setFormData({ ...formData, priority: value as typeof formData.priority })
+              }
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -105,7 +156,12 @@ export function AddTaskModal({ open, onOpenChange }: AddTaskModalProps) {
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium">Status</label>
-            <Select value={formData.status} onValueChange={(value) => setFormData({ ...formData, status: value as any })}>
+            <Select
+              value={formData.status}
+              onValueChange={(value) =>
+                setFormData({ ...formData, status: value as typeof formData.status })
+              }
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -125,16 +181,11 @@ export function AddTaskModal({ open, onOpenChange }: AddTaskModalProps) {
             />
           </div>
           <div className="flex gap-2 pt-4">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              disabled={isLoading}
-            >
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} disabled={isLoading}>
               Cancel
             </Button>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Creating...' : 'Add Task'}
+              {isLoading ? 'Saving…' : isEdit ? 'Save changes' : 'Add task'}
             </Button>
           </div>
         </form>
